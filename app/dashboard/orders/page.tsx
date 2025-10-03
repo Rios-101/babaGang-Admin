@@ -28,9 +28,21 @@ const orderSchema = z.object({
 type OrderFormData = z.infer<typeof orderSchema>;
 
 export default function OrdersPage() {
+  interface OrderResponse {
+    status: boolean;
+    message: string;
+    order: {
+      _id: string;
+      reference: string;
+      totalAmount: number;
+      paymentStatus: string;
+    };
+    paymentUrl?: string;
+  }
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [orderResponse, setOrderResponse] = useState<any>(null);
+  const [orderResponse, setOrderResponse] = useState<OrderResponse | null>(null);
 
   const {
     register,
@@ -69,8 +81,11 @@ export default function OrdersPage() {
       setOrderResponse(response.data);
       alert('Order created successfully!');
       reset();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create order');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to create order';
+      setError(errorMessage || 'Failed to create order');
     } finally {
       setLoading(false);
     }
@@ -117,7 +132,7 @@ export default function OrdersPage() {
                       />
                       {errors.products?.[index]?.productId && (
                         <p className="mt-1 text-sm text-red-600">
-                          {errors.products[index]?.productId?.message}
+                          {errors.products?.[index]?.productId?.message}
                         </p>
                       )}
                     </div>
@@ -135,7 +150,7 @@ export default function OrdersPage() {
                       />
                       {errors.products?.[index]?.quantity && (
                         <p className="mt-1 text-sm text-red-600">
-                          {errors.products[index]?.quantity?.message}
+                          {errors.products?.[index]?.quantity?.message}
                         </p>
                       )}
                     </div>

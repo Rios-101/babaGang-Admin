@@ -56,8 +56,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       document.cookie = `token=${authToken}; path=/; max-age=${60 * 60 * 24 * 90}`; // 90 days
 
       router.push('/dashboard');
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Login failed');
+    } catch (error) {
+      const errorMessage = error instanceof Error && 'response' in error
+        ? (error as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Login failed';
+      throw new Error(errorMessage || 'Login failed');
     }
   };
 

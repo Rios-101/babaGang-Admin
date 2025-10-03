@@ -56,15 +56,18 @@ export default function OrdersListPage() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const params: any = { page };
+      const params: { page: number; status?: string } = { page };
       if (statusFilter !== 'ALL') {
         params.status = statusFilter;
       }
 
       const response = await apiClient.get('/orders', { params });
       setOrders(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch orders');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to fetch orders';
+      setError(errorMessage || 'Failed to fetch orders');
     } finally {
       setLoading(false);
     }

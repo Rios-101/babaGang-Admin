@@ -39,8 +39,11 @@ export default function UploadSinglePage() {
 
       setUploadedUrl(response.data[0]);
       setFile(null);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Upload failed');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Upload failed';
+      setError(errorMessage || 'Upload failed');
     } finally {
       setUploading(false);
     }

@@ -62,8 +62,11 @@ export default function OrderDetailPage() {
     try {
       const response = await apiClient.get(`/orders/${params.id}`);
       setOrder(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch order');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to fetch order';
+      setError(errorMessage || 'Failed to fetch order');
     } finally {
       setLoading(false);
     }
@@ -81,8 +84,11 @@ export default function OrderDetailPage() {
       });
       alert('Payment status updated successfully');
       fetchOrder(); // Refresh order data
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to update payment status');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to update payment status';
+      alert(errorMessage || 'Failed to update payment status');
     } finally {
       setUpdating(false);
     }

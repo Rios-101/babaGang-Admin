@@ -53,8 +53,11 @@ export default function EditProductPage() {
       setValue('size', product.size.join(', '));
       setValue('images', JSON.stringify(product.images, null, 2));
       setValue('inStock', product.inStock);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch product');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to fetch product';
+      setError(errorMessage || 'Failed to fetch product');
     } finally {
       setFetchingProduct(false);
     }
@@ -88,8 +91,11 @@ export default function EditProductPage() {
       await apiClient.patch(`/products/${params.id}`, payload);
       alert('Product updated successfully');
       router.push('/dashboard/products');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update product');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to update product';
+      setError(errorMessage || 'Failed to update product');
     } finally {
       setLoading(false);
     }

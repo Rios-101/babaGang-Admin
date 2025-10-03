@@ -60,8 +60,11 @@ export default function CreateProductPage() {
       await apiClient.post('/products', payload);
       alert('Product created successfully');
       router.push('/dashboard/products');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create product');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to create product';
+      setError(errorMessage || 'Failed to create product');
     } finally {
       setLoading(false);
     }

@@ -38,8 +38,11 @@ export default function ProductDetailPage() {
     try {
       const response = await apiClient.get(`/products/${params.id}`);
       setProduct(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch product');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to fetch product';
+      setError(errorMessage || 'Failed to fetch product');
     } finally {
       setLoading(false);
     }
@@ -54,8 +57,11 @@ export default function ProductDetailPage() {
       await apiClient.delete(`/products/${params.id}`);
       alert('Product deleted successfully');
       router.push('/dashboard/products');
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete product');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to delete product';
+      alert(errorMessage || 'Failed to delete product');
     }
   };
 

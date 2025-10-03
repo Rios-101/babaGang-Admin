@@ -41,8 +41,11 @@ export default function UploadMultiplePage() {
 
       setUploadedUrls(response.data);
       setFiles(null);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Upload failed');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Upload failed';
+      setError(errorMessage || 'Upload failed');
     } finally {
       setUploading(false);
     }

@@ -31,8 +31,11 @@ export default function ProductsPage() {
     try {
       const response = await apiClient.get('/products');
       setProducts(response.data.data || response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch products');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to fetch products';
+      setError(errorMessage || 'Failed to fetch products');
     } finally {
       setLoading(false);
     }
@@ -47,8 +50,11 @@ export default function ProductsPage() {
       await apiClient.delete(`/products/${id}`);
       setProducts(products.filter((p) => p._id !== id));
       alert('Product deleted successfully');
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete product');
+    } catch (err) {
+      const errorMessage = err instanceof Error && 'response' in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : 'Failed to delete product';
+      alert(errorMessage || 'Failed to delete product');
     }
   };
 
